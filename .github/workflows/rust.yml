@@ -1,0 +1,77 @@
+name: Rust Multi-Platform Release
+
+on:
+  push:
+    tags:
+      - 'v*' # 仅在推送版本标签（如 v1.0.0）时才触发打包发布
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  matrix-build:
+    name: Build for ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    
+    # 🔥 核心修改：设置全局默认的工作目录为 rust-version 文件夹
+    defaults:
+      run:
+        working-directory: ./rust-version
+
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: Linux-ibkr_oauth
+            # 注意：这里的路径是相对于 working-directory (./rust-version) 的
+            asset_path: target/release/ibkr-oauth
+          - os: windows-latest
+            artifact_name: Win-ibkr_oauth.exe
+            asset_path: target/release/ibkr-oauth.exe
+          - os: macos-latest
+            artifact_name: Mac-ibkr_oauth
+            asset_path: target/release/ibkr-oauth
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Rust
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: 生产环境编译
+      run: cargo build --release --verbose
+
+    - name: 重命名二进制文件（适配多系统）
+      shell: bash
+      run: |
+        mkdir dist
+        cp ${{ matrix.asset_path }} ./dist/${{ matrix.artifact_name }}
+
+    # 临时保存每台机器编译出来的结果
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ matrix.artifact_name }}
+        # 🔥 注意：upload-artifact 会从根目录寻找，所以这里要写带路径的完整路径
+        path: ./rust-version/dist/${{ matrix.artifact_name }}
+
+  publish-release:
+    name: Create GitHub Release
+    needs: matrix-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: 下载所有编译好的二进制
+      uses: actions/download-artifact@v4
+      with:
+        path: ./dist
+        merge-multiple: true
+
+    - name: 发布到 GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        files: ./dist/*
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
