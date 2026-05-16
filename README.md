@@ -37,8 +37,6 @@ curl -X POST "https://api.ibkr.com/v1/api/iserver/auth/ssodh/init" \
 
 # OAUTH_HEADER
 
-| Filename                  | Description                   | Format                                                              |
-| ------------------------- | ----------------------------- | ------------------------------------------------------------------- |
 | Key                       | Description                   | Source                                                              |
 | ------------------------- | -------------------------     | -----------------------------------------                           |
 | `oauth_consumer_key`      | Your 9-character consumer key | `key/consumer_key`                                                  |
