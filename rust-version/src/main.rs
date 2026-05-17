@@ -449,6 +449,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Final Output (LST info)
     logger.log(&format!("\n{}", "=".repeat(80)));
+    logger.log(&format!("CONSUMER KEY: {}", consumer_key));
+    logger.log(&format!("ACCESS TOKEN: {}", access_token));
     logger.log(&format!("LIVE SESSION TOKEN (LST): {}", computed_lst));
     logger.log(&format!("EXPIRATION TIMESTAMP: {}", lst_expiration));
     if let Some(dt) = chrono::DateTime::from_timestamp(lst_expiration / 1000, 0) {
